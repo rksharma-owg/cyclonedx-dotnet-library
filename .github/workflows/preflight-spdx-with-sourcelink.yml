@@ -34,7 +34,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = 00f17719ac1cc0bd9fdb2c417bb41e81e17e5fcc
           test "$(git rev-parse HEAD^1)" = f909281963a9c15f0e33f97e88dcd9330a18ed44
-          test "$(git rev-parse HEAD^2)" = 7bc506e16eca4c19bf7ccd063b60ff1c2b7622f6
+          test "$(git rev-parse HEAD^2)" = c53190844e5fe764a5d5777eb6a7a2bcaa4e92d8
           test "$(git rev-parse HEAD^1^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
           test "$(git rev-parse HEAD^2^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
       - uses: actions/setup-dotnet@v5
@@ -68,7 +68,7 @@ jobs:
       run: |
         test "$(git rev-parse HEAD)" = 00f17719ac1cc0bd9fdb2c417bb41e81e17e5fcc
         test "$(git rev-parse HEAD^1)" = f909281963a9c15f0e33f97e88dcd9330a18ed44
-        test "$(git rev-parse HEAD^2)" = 7bc506e16eca4c19bf7ccd063b60ff1c2b7622f6
+        test "$(git rev-parse HEAD^2)" = c53190844e5fe764a5d5777eb6a7a2bcaa4e92d8
         test "$(git rev-parse HEAD^1^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
         test "$(git rev-parse HEAD^2^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
     - name: SnapshooterHotfixSymlinkLinux
@@ -111,7 +111,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = 00f17719ac1cc0bd9fdb2c417bb41e81e17e5fcc
           test "$(git rev-parse HEAD^1)" = f909281963a9c15f0e33f97e88dcd9330a18ed44
-          test "$(git rev-parse HEAD^2)" = 7bc506e16eca4c19bf7ccd063b60ff1c2b7622f6
+          test "$(git rev-parse HEAD^2)" = c53190844e5fe764a5d5777eb6a7a2bcaa4e92d8
           test "$(git rev-parse HEAD^1^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
           test "$(git rev-parse HEAD^2^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
       - uses: actions/setup-dotnet@v5
