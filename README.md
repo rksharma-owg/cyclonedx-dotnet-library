@@ -38,7 +38,7 @@ minimising data loss during conversion, pull requests are welcome :)
 | Relationship Information | Implementation pending, related to CycloneDX component assemblies, dependency graph, and composition. |
 | License information in files | Needs review, the way SPDX and CycloneDX handle license information evidence is slightly different. |
 | Snippet Information | Snippets are not currently supported by CycloneDX |
-| Non-SPDX licenses | Implementation pending |
+| Non-SPDX licenses | Extracted SPDX license definitions and their references are retained for round trips. Other non-SPDX license conversions remain limited. |
 | Package URL for Component Identity | SPDX supports multiple PURLs for a package. But doesn't support specifying if any are a component identifier. The first one is used as component purl.|
 | CPE for Component Identity | SPDX supports multiple CPEs for a package. But doesn't support specifying if any are a component identifier. The first one is used as component CPE.|
 
@@ -53,7 +53,7 @@ minimising data loss during conversion, pull requests are welcome :)
 | Composition | Implementation pending - related to SPDX Relationship Information |
 | Dependency Graph | Implementation pending - related to SPDX Relationship Information |
 | External References | External references are handled differently between the two formats. |
-| Non-SPDX licenses | Implementation pending |
+| Non-SPDX licenses | Extracted SPDX license definitions and their references are retained for round trips. Other non-SPDX license conversions remain limited. |
 
 ## License
 

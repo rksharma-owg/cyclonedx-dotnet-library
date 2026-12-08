@@ -128,16 +128,31 @@ namespace CycloneDX.Spdx.Interop.Helpers
                             }
                             else
                             {
-                                if (doc.HasExtractedLicensingInfos == null) { doc.HasExtractedLicensingInfos = new List<ExtractedLicensingInfo>(); } 
-                                var extLicInfo = new ExtractedLicensingInfo
+                                if (doc.HasExtractedLicensingInfos == null)
                                 {
-                                    LicenseId = $"LicenseRef-{doc.HasExtractedLicensingInfos.Count + 1}",
+                                    doc.HasExtractedLicensingInfos = new List<ExtractedLicensingInfo>();
+                                }
+                                var sourceId = license.License.Properties?.GetSpdxElement(PropertyTaxonomy.LICENSE_INFO_FROM_FILE);
+                                if (sourceId != null && doc.HasExtractedLicensingInfos.Exists(item => item.LicenseId == sourceId))
+                                {
+                                    package.LicenseInfoFromFiles.Add(sourceId);
+                                    continue;
+                                }
+
+                                var number = doc.HasExtractedLicensingInfos.Count + 1;
+                                var id = $"LicenseRef-{number}";
+                                while (doc.HasExtractedLicensingInfos.Exists(item => item.LicenseId == id))
+                                {
+                                    id = $"LicenseRef-{++number}";
+                                }
+                                doc.HasExtractedLicensingInfos.Add(new ExtractedLicensingInfo
+                                {
+                                    LicenseId = id,
                                     Name = license.License.Name,
                                     SeeAlsos = license.License.Url == null ? null : new List<string> { license.License.Url },
                                     ExtractedText = license.License.Text?.Content?.Base64Decode(),
-                                };
-                                doc.HasExtractedLicensingInfos.Add(extLicInfo);
-                                package.LicenseInfoFromFiles.Add(extLicInfo.LicenseId);
+                                });
+                                package.LicenseInfoFromFiles.Add(id);
                             }
                         }
                     }
