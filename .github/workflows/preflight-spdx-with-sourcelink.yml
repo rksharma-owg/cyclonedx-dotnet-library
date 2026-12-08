@@ -1,0 +1,130 @@
+# For details of what checks are run for PRs please refer below
+name: SPDX combined fork preflight
+
+on:
+  push:
+    branches: [ci/cyclonedx-preflight]
+
+env:
+  SNAPSHOOTER_STRICT_MODE: true
+
+# see https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/controlling-permissions-for-github_token
+permissions: {}
+
+jobs:
+  # Fail if there are build warnings
+  #
+  # As a general code quality check we use FxCop analyzers.
+  #
+  # To check for build warnings locally you may need to run a clean build.
+  #
+  # This can be done by running `dotnet clean` before running `dotnet build`
+  build-warnings:
+    name: Build warnings check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 00f17719ac1cc0bd9fdb2c417bb41e81e17e5fcc
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Verify source and baseline
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = 00f17719ac1cc0bd9fdb2c417bb41e81e17e5fcc
+          test "$(git rev-parse HEAD^1)" = f909281963a9c15f0e33f97e88dcd9330a18ed44
+          test "$(git rev-parse HEAD^2)" = 7bc506e16eca4c19bf7ccd063b60ff1c2b7622f6
+          test "$(git rev-parse HEAD^1^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
+          test "$(git rev-parse HEAD^2^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Build
+        run: dotnet build /WarnAsError
+
+  test:
+    name: Tests on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+#       os: [ubuntu-latest, windows-latest, macos-latest]
+#       macos currently disabled. see issue #285 for more info.
+        os: [ubuntu-latest, windows-latest]
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        ref: 00f17719ac1cc0bd9fdb2c417bb41e81e17e5fcc
+        fetch-depth: 3
+        persist-credentials: false
+    - name: Verify source and baseline
+      shell: bash
+      run: |
+        test "$(git rev-parse HEAD)" = 00f17719ac1cc0bd9fdb2c417bb41e81e17e5fcc
+        test "$(git rev-parse HEAD^1)" = f909281963a9c15f0e33f97e88dcd9330a18ed44
+        test "$(git rev-parse HEAD^2)" = 7bc506e16eca4c19bf7ccd063b60ff1c2b7622f6
+        test "$(git rev-parse HEAD^1^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
+        test "$(git rev-parse HEAD^2^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
+    - name: SnapshooterHotfixSymlinkLinux
+      if: matrix.os == 'ubuntu-latest'
+      run: sudo ln -s "$GITHUB_WORKSPACE" /_
+      shell: bash
+    - name: SnapshooterHotfixSymlinkWindows
+      if: matrix.os == 'windows-latest'
+      run:  New-Item -ItemType SymbolicLink -Path "/_" -Target "$env:GITHUB_WORKSPACE"
+      shell: pwsh
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: |
+          8.0.x
+          10.0.x
+
+    - name: Install protocol buffers compiler on Linux
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        wget -O protoc.zip https://github.com/protocolbuffers/protobuf/releases/download/v3.15.8/protoc-3.15.8-linux-x86_64.zip
+        unzip protoc.zip -d $HOME/.local
+        export PATH="$PATH:$HOME/.local/bin"
+
+    - name: Tests
+      run: |
+        dotnet test
+
+  documentation-build:
+    name: "Build documentation"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 00f17719ac1cc0bd9fdb2c417bb41e81e17e5fcc
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Verify source and baseline
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = 00f17719ac1cc0bd9fdb2c417bb41e81e17e5fcc
+          test "$(git rev-parse HEAD^1)" = f909281963a9c15f0e33f97e88dcd9330a18ed44
+          test "$(git rev-parse HEAD^2)" = 7bc506e16eca4c19bf7ccd063b60ff1c2b7622f6
+          test "$(git rev-parse HEAD^1^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
+          test "$(git rev-parse HEAD^2^)" = 66d9850b39b32d9b0b42d5af2392af016d08572e
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Download DocFX
+        run: |
+          wget -O docfx.zip https://github.com/dotnet/docfx/releases/download/v2.78.3/docfx-linux-x64-v2.78.3.zip
+          unzip docfx.zip -d docfx/
+          chmod +x docfx/docfx
+      - name: Build documentation
+        run: |
+          docfx/docfx docs/docfx.json
