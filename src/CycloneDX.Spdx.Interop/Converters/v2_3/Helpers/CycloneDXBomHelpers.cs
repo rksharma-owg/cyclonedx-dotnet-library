@@ -109,6 +109,10 @@ namespace CycloneDX.Spdx.Interop.Helpers
                                         Content = license.ExtractedText.Base64Encode(),
                                     },
                                     Url = license.SeeAlsos?.FirstOrDefault(),
+                                    Properties = new List<Property>
+                                    {
+                                        new Property { Name = PropertyTaxonomy.LICENSE_INFO_FROM_FILE, Value = licenseInfo },
+                                    },
                                 }
                             });
                         }

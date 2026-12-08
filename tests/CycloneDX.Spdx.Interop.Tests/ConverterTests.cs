@@ -17,6 +17,7 @@
 
 using System;
 using System.IO;
+using System.Collections.Generic;
 using Xunit;
 using Snapshooter;
 using Snapshooter.Xunit;
@@ -28,6 +29,83 @@ namespace CycloneDX.Spdx.Interop.Tests
 {
     public class ConverterTests
     {
+        [Fact]
+        public void PreservesExtractedLicenseDefinitionAcrossSerializedRoundTrip()
+        {
+            var spdx = new Models.v2_3.SpdxDocument
+            {
+                Packages = new List<Models.v2_3.Package>
+                {
+                    new()
+                    {
+                        Name = "example",
+                        SPDXID = "SPDXRef-Package",
+                        LicenseDeclared = "MIT OR LicenseRef-2",
+                        LicenseConcluded = "LicenseRef-2",
+                        LicenseInfoFromFiles = new List<string> { "LicenseRef-2" },
+                    },
+                },
+                HasExtractedLicensingInfos = new List<Models.v2_3.ExtractedLicensingInfo>
+                {
+                    new()
+                    {
+                        LicenseId = "LicenseRef-2",
+                        Name = "Custom license",
+                        ExtractedText = "The original license text.",
+                        Comment = "An SPDX license comment.",
+                        SeeAlsos = new List<string> { "https://example.test/license" },
+                    },
+                },
+            };
+
+            var serialized = CycloneDX.Json.Serializer.Serialize(spdx.ToCycloneDX());
+            var roundTrip = CycloneDX.Json.Serializer.Deserialize(serialized).ToSpdx();
+
+            var package = Assert.Single(roundTrip.Packages);
+            Assert.Equal("MIT OR LicenseRef-2", package.LicenseDeclared);
+            Assert.Equal("LicenseRef-2", package.LicenseConcluded);
+            Assert.Equal("LicenseRef-2", Assert.Single(package.LicenseInfoFromFiles));
+            var license = Assert.Single(roundTrip.HasExtractedLicensingInfos);
+            Assert.Equal("LicenseRef-2", license.LicenseId);
+            Assert.Equal("Custom license", license.Name);
+            Assert.Equal("The original license text.", license.ExtractedText);
+            Assert.Equal("An SPDX license comment.", license.Comment);
+            Assert.Equal("https://example.test/license", Assert.Single(license.SeeAlsos));
+        }
+
+        [Fact]
+        public void GeneratedLicenseReferenceDoesNotReusePreservedReference()
+        {
+            var spdx = new Models.v2_3.SpdxDocument
+            {
+                Packages = new List<Models.v2_3.Package>
+                {
+                    new() { Name = "example", SPDXID = "SPDXRef-Package", LicenseDeclared = "LicenseRef-2" },
+                },
+                HasExtractedLicensingInfos = new List<Models.v2_3.ExtractedLicensingInfo>
+                {
+                    new() { LicenseId = "LicenseRef-2", ExtractedText = "Existing license text" },
+                },
+            };
+
+            var bom = spdx.ToCycloneDX();
+            Assert.Single(bom.Components).Evidence = new Evidence
+            {
+                Licenses = new List<LicenseChoice>
+                {
+                    new() { License = new License { Name = "Additional license" } },
+                },
+            };
+
+            var result = bom.ToSpdx();
+            var package = Assert.Single(result.Packages);
+            Assert.Equal("LicenseRef-2", package.LicenseDeclared);
+            var addedId = Assert.Single(package.LicenseInfoFromFiles);
+            Assert.NotEqual(package.LicenseDeclared, addedId);
+            Assert.Contains(result.HasExtractedLicensingInfos,
+                item => item.LicenseId == addedId && item.Name == "Additional license");
+        }
+
         [Theory]
         [InlineData("v2.2")]
         [InlineData("v2.3")]
